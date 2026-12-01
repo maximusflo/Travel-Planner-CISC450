@@ -1,6 +1,7 @@
 import streamlit as st
 import psycopg
 import os
+import auth
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
@@ -12,20 +13,31 @@ cursor = conn.cursor()
 
 st.title("3M Travel Planner", anchor=False)
 
-tab1, tab2 = st.tabs(["Tab1", "Tab2"])
+if "user_id" not in st.session_state:
+    login_tab, register_tab = st.tabs(["Login", "Create Account"])
 
-with tab1:
-    st.markdown("By Marek, Michael, Max")
+    with login_tab:
+        auth.login(cursor, conn)
 
-    # testing queries
-    user1 = cursor.execute('SELECT name FROM "Users" WHERE user_id=123;').fetchone()
-    user2 = cursor.execute('SELECT name FROM "Users" WHERE user_id=487;').fetchone()
+    with register_tab:
+        auth.register(cursor, conn)
 
-    st.write(f"user_id 123: {user1[0]}")
-    st.write(f"user_id 487: {user2[0]}")
+else:
+    with st.sidebar:
+        st.markdown(f"Welcome, {st.session_state.name}")
+        st.markdown(f"User ID: {st.session_state.user_id}")
+        if st.button("Logout"):
+            cursor.close()
+            conn.close()
+            auth.logout()
 
-with tab2:
-    st.markdown("More information coming.")
+    tab1, tab2 = st.tabs(["Tab1", "Tab2"])
+
+    with tab1:
+        st.markdown("Information coming.")
+
+    with tab2:
+        st.markdown("More information coming.")
 
 cursor.close()
 conn.close()
