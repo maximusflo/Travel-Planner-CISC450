@@ -53,10 +53,10 @@ else:
             FROM "FlightReservations" AS flights
             JOIN "Trips" AS trips ON (flights.trip_id = trips.trip_id)
             LEFT JOIN "AirlineNames" AS airlines ON (flights.airline_name_id = airlines.airline_name_id)
-            WHERE trips.user_id = %s
+            WHERE trips.user_id = %s;
             -- AND (flights.departure_ts - NOW()) < INTERVAL '24 hours'
             -- AND flights.departure_ts > NOW()
-        """, (st.session_state.user_id,)).fetchall()
+            """, (st.session_state.user_id,)).fetchall()
         st.table(flights)
 
 
