@@ -7,10 +7,7 @@ def login(cursor, conn):
     password = st.text_input("Password", type="password", key="login_password")
 
     if st.button("Login"):
-        user = cursor.execute(
-            'SELECT user_id, name, password FROM "Users" WHERE email=%s;',
-            (email,)
-        ).fetchone()
+        user = cursor.execute('SELECT user_id, name, password FROM "Users" WHERE email=%s;', (email,)).fetchone()
 
         if user and bcrypt.checkpw(password.encode(), user[2].encode()):
             st.session_state.user_id = user[0]
@@ -50,4 +47,4 @@ def register(cursor, conn):
             (user_id, name, email, hashed))
 
         conn.commit()
-        st.success("Account created! You can now log in.")
+        st.success("Account created, you can now log in.")
