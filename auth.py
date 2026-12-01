@@ -9,9 +9,9 @@ def login(cursor, conn):
     if st.button("Login"):
         user = cursor.execute('SELECT user_id, name, password FROM "Users" WHERE email=%s;', (email,)).fetchone()
 
-        if user and bcrypt.checkpw(password.encode(), user[2].encode()):
-            st.session_state.user_id = user[0]
-            st.session_state.name = user[1]
+        if user and bcrypt.checkpw(password.encode(), user['password'].encode()):
+            st.session_state.user_id = user['user_id']
+            st.session_state.name = user['name']
             cursor.close()
             conn.close()
             st.rerun()
