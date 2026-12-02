@@ -58,11 +58,30 @@ else:
             """, (st.session_state.user_id,)).fetchall()
         st.table(flights)
 
-        st.header("Hotels")
-        hotels = cursor.execute("""
+        st.header("Hotel Check In")
+        in_hotels = cursor.execute("""
             SELECT 
             COALESCE(hotelnames.name, hotels.other_hotel_name) AS "Hotel Name",
             check_in_ts AS "Check In",
+            airport_code AS "Airport",
+            locations.address_1 AS "Address 1",
+            locations.address_2 AS "Address 2",
+            locations.city AS "City",
+            confirmation_code AS "Confirmation #"
+            FROM "HotelReservations" AS hotels
+            JOIN "Trips" AS trips ON (hotels.trip_id = trips.trip_id)
+            LEFT JOIN "HotelNames" AS hotelnames ON (hotels.hotel_name_id = hotelnames.hotel_name_id)
+            LEFT JOIN "Locations" AS locations ON (hotels.location_id = locations.location_id)
+            WHERE trips.user_id = %s
+            AND check_in_ts - NOW() < INTERVAL '24 hours' 
+            AND check_in_ts > NOW();
+            """, (st.session_state.user_id,)).fetchall()
+        st.table(in_hotels)
+
+        st.header("Hotel Check Out")
+        out_hotels = cursor.execute("""
+            SELECT 
+            COALESCE(hotelnames.name, hotels.other_hotel_name) AS "Hotel Name",
             check_out_ts AS "Check Out",
             airport_code AS "Airport",
             locations.address_1 AS "Address 1",
@@ -72,15 +91,12 @@ else:
             FROM "HotelReservations" AS hotels
             JOIN "Trips" AS trips ON (hotels.trip_id = trips.trip_id)
             LEFT JOIN "HotelNames" AS hotelnames ON (hotels.hotel_name_id = hotelnames.hotel_name_id)
-            JOIN "Locations" AS locations ON (hotels.location_id = locations.location_id)
+            LEFT JOIN "Locations" AS locations ON (hotels.location_id = locations.location_id)
             WHERE trips.user_id = %s
-            AND (
-                ((check_in_ts - NOW()) < INTERVAL '24 hours' AND check_in_ts > NOW()) 
-                OR 
-                ((check_out_ts - NOW()) < INTERVAL '24 hours' AND check_out_ts > NOW())
-            );
+            AND check_out_ts - NOW() < INTERVAL '24 hours' 
+            AND check_out_ts > NOW();
             """, (st.session_state.user_id,)).fetchall()
-        st.table(hotels)
+        st.table(out_hotels)
 
         st.header("Car Rentals")
 
