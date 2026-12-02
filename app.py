@@ -49,7 +49,7 @@ else:
             seat AS "Seat",
             estimated_duration AS "Duration",
             carry_on_allowed AS "Carry On Allowed?",
-            num_checked_bags AS "Checked Bags Allowed",
+            num_checked_bags AS "Checked Bags Allowed"
             FROM "FlightReservations" AS flights
             JOIN "Trips" AS trips ON (flights.trip_id = trips.trip_id)
             LEFT JOIN "AirlineNames" AS airlines ON (flights.airline_name_id = airlines.airline_name_id)
