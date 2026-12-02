@@ -36,6 +36,7 @@ else:
 
     with home:
         st.title("Your Upcoming Reservations")
+
         st.header("Flights")
         flights = cursor.execute("""
             SELECT 
@@ -98,8 +99,45 @@ else:
             """, (st.session_state.user_id,)).fetchall()
         st.table(out_hotels)
 
-        st.header("Car Rentals")
+        st.header("Car Rental Pickup")
+        pickup_cars = cursor.execute("""
+        SELECT 
+        COALESCE(carnames.name, cars.other_car_rental_name) AS "Rental Company",
+        pickup_ts AS "Pickup Time",
+        pickup_airport_code AS "Airport",
+        locations.address_1 AS "Address 1",
+        locations.address_2 AS "Address 2",
+        locations.city AS "City",
+        confirmation_code AS "Confirmation #"
+        FROM "CarReservations" AS cars
+        JOIN "Trips" AS trips ON (cars.trip_id = trips.trip_id)
+        LEFT JOIN "CarRentalNames" AS carnames ON (cars.car_rental_name_id = carnames.car_rental_name_id)
+        LEFT JOIN "Locations" AS locations ON (cars.pickup_location_id = locations.location_id)
+        WHERE trips.user_id = %s
+        AND pickup_ts - NOW() < INTERVAL '24 hours' 
+        AND pickup_ts > NOW();
+        """, (st.session_state.user_id,)).fetchall()
+        st.table(pickup_cars)
 
+        st.header("Car Rental Return")
+        return_cars = cursor.execute("""
+        SELECT 
+        COALESCE(carnames.name, cars.other_car_rental_name) AS "Rental Company",
+        drop_off_ts AS "Drop Off Time",
+        drop_off_airport_code AS "Airport",
+        locations.address_1 AS "Address 1",
+        locations.address_2 AS "Address 2",
+        locations.city AS "City",
+        confirmation_code AS "Confirmation #"
+        FROM "CarReservations" AS cars
+        JOIN "Trips" AS trips ON (cars.trip_id = trips.trip_id)
+        LEFT JOIN "CarRentalNames" AS carnames ON (cars.car_rental_name_id = carnames.car_rental_name_id)
+        LEFT JOIN "Locations" AS locations ON (cars.drop_off_location_id = locations.location_id)
+        WHERE trips.user_id = %s
+        AND drop_off_ts - NOW() < INTERVAL '24 hours' 
+        AND drop_off_ts > NOW();
+        """, (st.session_state.user_id,)).fetchall()
+        st.table(return_cars)
 
     with new_reservation:
         st.markdown("More information coming.")
