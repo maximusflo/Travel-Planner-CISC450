@@ -35,9 +35,9 @@ else:
     home, new_reservation = st.tabs(["Home", "Enter Reservations"])
 
     with home:
-        st.title("Your Upcoming Reservations")
+        st.title("Your Upcoming Reservations", anchor=False)
 
-        st.header("Flights")
+        st.header("Flights", anchor=False)
         flights = cursor.execute("""
             SELECT 
             COALESCE(airlines.name, flights.other_airline_name) AS "Airline",
@@ -59,7 +59,7 @@ else:
             """, (st.session_state.user_id,)).fetchall()
         st.table(flights)
 
-        st.header("Hotel Check In")
+        st.header("Hotel Check In", anchor=False)
         in_hotels = cursor.execute("""
             SELECT 
             COALESCE(hotelnames.name, hotels.other_hotel_name) AS "Hotel Name",
@@ -79,7 +79,7 @@ else:
             """, (st.session_state.user_id,)).fetchall()
         st.table(in_hotels)
 
-        st.header("Hotel Check Out")
+        st.header("Hotel Check Out", anchor=False)
         out_hotels = cursor.execute("""
             SELECT 
             COALESCE(hotelnames.name, hotels.other_hotel_name) AS "Hotel Name",
@@ -99,7 +99,7 @@ else:
             """, (st.session_state.user_id,)).fetchall()
         st.table(out_hotels)
 
-        st.header("Car Rental Pickup")
+        st.header("Car Rental Pickup", anchor=False)
         pickup_cars = cursor.execute("""
         SELECT 
         COALESCE(carnames.name, cars.other_car_rental_name) AS "Rental Company",
@@ -119,7 +119,7 @@ else:
         """, (st.session_state.user_id,)).fetchall()
         st.table(pickup_cars)
 
-        st.header("Car Rental Return")
+        st.header("Car Rental Return", anchor=False)
         return_cars = cursor.execute("""
         SELECT 
         COALESCE(carnames.name, cars.other_car_rental_name) AS "Rental Company",
