@@ -37,7 +37,6 @@ else:
     with home:
         st.title("Your Upcoming Reservations")
         st.header("Flights")
-        # TODO remove comments in SQL statement below
         flights = cursor.execute("""
             SELECT 
             COALESCE(airlines.name, flights.other_airline_name) AS "Airline",
@@ -53,17 +52,36 @@ else:
             FROM "FlightReservations" AS flights
             JOIN "Trips" AS trips ON (flights.trip_id = trips.trip_id)
             LEFT JOIN "AirlineNames" AS airlines ON (flights.airline_name_id = airlines.airline_name_id)
-            WHERE trips.user_id = %s;
-            -- AND (flights.departure_ts - NOW()) < INTERVAL '24 hours'
-            -- AND flights.departure_ts > NOW()
+            WHERE trips.user_id = %s
+            AND (flights.departure_ts - NOW()) < INTERVAL '24 hours'
+            AND flights.departure_ts > NOW();
             """, (st.session_state.user_id,)).fetchall()
         st.table(flights)
 
-
-        # display upcoming hotel reservations
         st.header("Hotels")
+        hotels = cursor.execute("""
+            SELECT 
+            COALESCE(hotelnames.name, hotels.other_hotel_name) AS "Hotel Name",
+            check_in_ts AS "Check In",
+            check_out_ts AS "Check Out",
+            airport_code AS "Airport",
+            locations.address_1 AS "Address 1",
+            locations.address_2 AS "Address 2",
+            locations.city AS "City",
+            confirmation_code AS "Confirmation #"
+            FROM "HotelReservations" AS hotels
+            JOIN "Trips" AS trips ON (hotels.trip_id = trips.trip_id)
+            LEFT JOIN "HotelNames" AS hotelnames ON (hotels.hotel_name_id = hotelnames.hotel_name_id)
+            JOIN "Locations" AS locations ON (hotels.location_id = locations.location_id)
+            WHERE trips.user_id = %s
+            AND (
+                ((check_in_ts - NOW()) < INTERVAL '24 hours' AND check_in_ts > NOW()) 
+                OR 
+                ((check_out_ts - NOW()) < INTERVAL '24 hours' AND check_out_ts > NOW())
+            );
+            """, (st.session_state.user_id,)).fetchall()
+        st.table(hotels)
 
-        # display upcoming car rental reservations
         st.header("Car Rentals")
 
 
