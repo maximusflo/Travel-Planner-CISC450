@@ -35,7 +35,8 @@ else:
     home, new_reservation = st.tabs(["Home", "Enter Reservations"])
 
     with home:
-        st.title("Your Upcoming Reservations (within 48 hours)", anchor=False)
+        st.title("Your Upcoming Reservations", anchor=False)
+        st.caption("(in the next 48 hours)")
 
         st.header("Flights", anchor=False)
         flights = cursor.execute("""
