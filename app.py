@@ -35,7 +35,7 @@ else:
     home, new_reservation = st.tabs(["Home", "Enter Reservations"])
 
     with home:
-        st.title("Your Upcoming Reservations", anchor=False)
+        st.title("Your Upcoming Reservations (within 48 hours)", anchor=False)
 
         st.header("Flights", anchor=False)
         flights = cursor.execute("""
@@ -54,7 +54,7 @@ else:
             JOIN "Trips" AS trips ON (flights.trip_id = trips.trip_id)
             LEFT JOIN "AirlineNames" AS airlines ON (flights.airline_name_id = airlines.airline_name_id)
             WHERE trips.user_id = %s
-            AND (flights.departure_ts - NOW()) < INTERVAL '24 hours'
+            AND (flights.departure_ts - NOW()) < INTERVAL '48 hours'
             AND flights.departure_ts > NOW();
             """, (st.session_state.user_id,)).fetchall()
         st.table(flights)
@@ -74,7 +74,7 @@ else:
             LEFT JOIN "HotelNames" AS hotelnames ON (hotels.hotel_name_id = hotelnames.hotel_name_id)
             LEFT JOIN "Locations" AS locations ON (hotels.location_id = locations.location_id)
             WHERE trips.user_id = %s
-            AND check_in_ts - NOW() < INTERVAL '24 hours' 
+            AND check_in_ts - NOW() < INTERVAL '48 hours' 
             AND check_in_ts > NOW();
             """, (st.session_state.user_id,)).fetchall()
         st.table(in_hotels)
@@ -94,7 +94,7 @@ else:
             LEFT JOIN "HotelNames" AS hotelnames ON (hotels.hotel_name_id = hotelnames.hotel_name_id)
             LEFT JOIN "Locations" AS locations ON (hotels.location_id = locations.location_id)
             WHERE trips.user_id = %s
-            AND check_out_ts - NOW() < INTERVAL '24 hours' 
+            AND check_out_ts - NOW() < INTERVAL '48 hours' 
             AND check_out_ts > NOW();
             """, (st.session_state.user_id,)).fetchall()
         st.table(out_hotels)
@@ -114,7 +114,7 @@ else:
         LEFT JOIN "CarRentalNames" AS carnames ON (cars.car_rental_name_id = carnames.car_rental_name_id)
         LEFT JOIN "Locations" AS locations ON (cars.pickup_location_id = locations.location_id)
         WHERE trips.user_id = %s
-        AND pickup_ts - NOW() < INTERVAL '24 hours' 
+        AND pickup_ts - NOW() < INTERVAL '48 hours' 
         AND pickup_ts > NOW();
         """, (st.session_state.user_id,)).fetchall()
         st.table(pickup_cars)
@@ -134,7 +134,7 @@ else:
         LEFT JOIN "CarRentalNames" AS carnames ON (cars.car_rental_name_id = carnames.car_rental_name_id)
         LEFT JOIN "Locations" AS locations ON (cars.drop_off_location_id = locations.location_id)
         WHERE trips.user_id = %s
-        AND drop_off_ts - NOW() < INTERVAL '24 hours' 
+        AND drop_off_ts - NOW() < INTERVAL '48 hours' 
         AND drop_off_ts > NOW();
         """, (st.session_state.user_id,)).fetchall()
         st.table(return_cars)
