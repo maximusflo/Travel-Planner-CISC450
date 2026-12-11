@@ -343,7 +343,7 @@ else:
                 pickup_at_airport = st.checkbox("Pick Up at Airport")
 
                 if pickup_at_airport:
-                    pickup_airport = st.selectbox("Pick Up Airport", options=sorted(airport_options), index=None)
+                    pickup_airport = st.selectbox("Pick Up Airport*", options=sorted(airport_options), index=None)
                     pickup_airport_code = airport_options[pickup_airport] if pickup_airport is not None else None
                 else:
                     pickup_address_1 = st.text_input("Address 1", key="address_1_pickup").strip() or None
@@ -359,7 +359,7 @@ else:
                 drop_off_at_airport = st.checkbox("Drop Off at Airport")
 
                 if drop_off_at_airport:
-                    drop_off_airport = st.selectbox("Drop Off Airport", options=sorted(airport_options), index=None)
+                    drop_off_airport = st.selectbox("Drop Off Airport*", options=sorted(airport_options), index=None)
                     drop_off_airport_code = airport_options[drop_off_airport] if drop_off_airport is not None else None
                 else:
                     drop_off_address_1 = st.text_input("Address 1", key="address_1_drop_off").strip() or None
