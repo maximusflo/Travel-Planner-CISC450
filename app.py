@@ -181,8 +181,9 @@ else:
                     st.rerun()
 
         st.space()
+
         selectedtrip = st.selectbox("Filter Reservations by Trip", options=trip_options, placeholder="All trips", index=None, key="trip_filter", width=250)
-        st.caption("filtering logic and display tables not finished")
+        selected_trip_id = trip_options[selectedtrip] if selectedtrip is not None else None
 
         airports = cursor.execute('SELECT * FROM "Airports" ORDER BY name;').fetchall()
         airport_options = {row["name"].strip(): row["airport_code"] for row in airports}
@@ -190,7 +191,23 @@ else:
         # flights
         st.header("Flights", anchor=False)
 
-        st.table()
+        flight_reservations = cursor.execute("""
+            SELECT
+            trips.name AS "Trip Name",
+            COALESCE(airlines.name, flights.other_airline_name) AS "Airline",
+            flights.flight_number AS "Flight #",
+            flights.departure_airport_code AS "Departure Airport",
+            flights.arrival_airport_code AS "Arrival Airport",
+            flights.departure_ts AS "Departure Time"
+            FROM "FlightReservations" AS flights
+            JOIN "Trips" AS trips ON (flights.trip_id = trips.trip_id)
+            LEFT JOIN "AirlineNames" AS airlines ON (flights.airline_name_id = airlines.airline_name_id)
+            WHERE trips.user_id = %s
+            AND (%s::int IS NULL OR trips.trip_id = %s)
+            ORDER BY flights.departure_ts;
+            """, (st.session_state.user_id, selected_trip_id, selected_trip_id)).fetchall()
+
+        st.table(flight_reservations)
 
         with st.popover("Add flight"):
             airlines = cursor.execute('SELECT * FROM "AirlineNames" ORDER BY name;').fetchall()
@@ -248,7 +265,24 @@ else:
         # hotel reservations
         st.header("Hotel Reservations", anchor=False)
 
-        st.table()
+        hotel_reservations = cursor.execute("""
+            SELECT
+            trips.name AS "Trip Name",
+            COALESCE(hotelnames.name, hotels.other_hotel_name) AS "Hotel Name",
+            COALESCE(locations.city, hotels.airport_code) AS "Location",
+            hotels.check_in_ts AS "Check In",
+            hotels.check_out_ts AS "Check Out",
+            hotels.confirmation_code AS "Confirmation #"
+            FROM "HotelReservations" AS hotels
+            JOIN "Trips" AS trips ON (hotels.trip_id = trips.trip_id)
+            LEFT JOIN "HotelNames" AS hotelnames ON (hotels.hotel_name_id = hotelnames.hotel_name_id)
+            LEFT JOIN "Locations" AS locations ON (hotels.location_id = locations.location_id)
+            WHERE trips.user_id = %s
+            AND (%s::int IS NULL OR trips.trip_id = %s)
+            ORDER BY hotels.check_in_ts;
+            """, (st.session_state.user_id, selected_trip_id, selected_trip_id)).fetchall()
+
+        st.table(hotel_reservations)
 
         with st.popover("Add hotel"):
             hotels = cursor.execute('SELECT * FROM "HotelNames" ORDER BY name;').fetchall()
@@ -316,7 +350,25 @@ else:
         # car reservations
         st.header("Car Reservations", anchor=False)
 
-        st.table()
+        car_reservations = cursor.execute("""
+            SELECT
+            trips.name AS "Trip Name",
+            COALESCE(carnames.name, cars.other_car_rental_name) AS "Rental Company",
+            COALESCE(pickup.city, cars.pickup_airport_code) AS "Pickup Location",
+            COALESCE(dropoff.city, cars.drop_off_airport_code) AS "Drop Off Location",
+            cars.pickup_ts AS "Pickup Time",
+            cars.drop_off_ts AS "Drop Off Time"
+            FROM "CarReservations" AS cars
+            JOIN "Trips" AS trips ON (cars.trip_id = trips.trip_id)
+            LEFT JOIN "CarRentalNames" AS carnames ON (cars.car_rental_name_id = carnames.car_rental_name_id)
+            LEFT JOIN "Locations" AS pickup ON (cars.pickup_location_id = pickup.location_id)
+            LEFT JOIN "Locations" AS dropoff ON (cars.drop_off_location_id = dropoff.location_id)
+            WHERE trips.user_id = %s
+            AND (%s::int IS NULL OR trips.trip_id = %s)
+            ORDER BY cars.pickup_ts;
+            """, (st.session_state.user_id, selected_trip_id, selected_trip_id)).fetchall()
+
+        st.table(car_reservations)
 
         with st.popover("Add car"):
             rentals = cursor.execute('SELECT * FROM "CarRentalNames" ORDER BY name;').fetchall()
